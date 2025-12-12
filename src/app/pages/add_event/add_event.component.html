@@ -1,0 +1,227 @@
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 relative animate-fade-in">
+    <!-- Close button -->
+    <button
+      class="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+      (click)="onClose()"
+      aria-label="Fermer"
+    >
+      ✖
+    </button>
+
+    <h2 class="text-2xl font-bold mb-6 text-[#7501FF]">Créer un nouvel événement</h2>
+
+    <form #eventForm="ngForm" (ngSubmit)="onSubmit(eventForm)" class="space-y-4" novalidate>
+      <!-- Name -->
+      <div>
+        <label class="block text-sm font-medium">Nom *</label>
+        <input
+          [(ngModel)]="event.name"
+          name="name"
+          #nameRef="ngModel"
+          required
+          [maxlength]="NAME_MAX"
+          aria-required="true"
+          class="w-full px-4 py-2 border rounded-md"
+        />
+        @if (nameRef.invalid && (nameRef.dirty || nameRef.touched)) {
+          <div class="text-sm text-red-600 mt-1">
+            @if (nameRef.errors?.['required']) {
+              <div>Le nom est requis.</div>
+            }
+            @if (nameRef.errors?.['maxlength']) {
+              <div>Max {{ NAME_MAX }} caractères.</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Type -->
+      <div>
+        <label class="block text-sm font-medium">Type *</label>
+        <select
+          [(ngModel)]="event.type"
+          name="type"
+          #typeRef="ngModel"
+          required
+          aria-required="true"
+          class="w-full px-4 py-2 border rounded-md"
+        >
+          <option value="" disabled selected>-- Sélectionner un type --</option>
+          <option value="Integration day">Integration day</option>
+          <option value="CTF">CTF</option>
+          <option value="Formation">Formation</option>
+          <option value="Hackathon">Hackathon</option>
+          <option value="Bootcamp">Bootcamp</option>
+          <option value="Meeting">Meeting</option>
+        </select>
+
+        @if (typeRef.invalid && (typeRef.dirty || typeRef.touched)) {
+          <div class="text-sm text-red-600 mt-1">
+            @if (typeRef.errors?.['required']) {
+              <div>Le type est requis.</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Date -->
+      <div>
+        <label class="block text-sm font-medium">Date *</label>
+        <input
+          type="date"
+          [(ngModel)]="event.date"
+          name="date"
+          #dateRef="ngModel"
+          required
+          aria-required="true"
+          class="w-full px-4 py-2 border rounded-md"
+        />
+        @if (dateRef.invalid && (dateRef.dirty || dateRef.touched)) {
+          <div class="text-sm text-red-600 mt-1">
+            @if (dateRef.errors?.['required']) {
+              <div>La date est requise.</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Time -->
+      <div>
+        <label class="block text-sm font-medium">Heure *</label>
+        <input
+          type="time"
+          [(ngModel)]="event.time"
+          name="time"
+          #timeRef="ngModel"
+          required
+          step="60"
+          aria-required="true"
+          class="w-full px-4 py-2 border rounded-md"
+        />
+        @if (timeRef.invalid && (timeRef.dirty || timeRef.touched)) {
+          <div class="text-sm text-red-600 mt-1">
+            @if (timeRef.errors?.['required']) {
+              <div>L'heure est requise.</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Place -->
+      <div>
+        <label class="block text-sm font-medium">Lieu *</label>
+        <input
+          [(ngModel)]="event.place"
+          name="place"
+          #placeRef="ngModel"
+          required
+          [maxlength]="PLACE_MAX"
+          aria-required="true"
+          class="w-full px-4 py-2 border rounded-md"
+        />
+        @if (placeRef.invalid && (placeRef.dirty || placeRef.touched)) {
+          <div class="text-sm text-red-600 mt-1">
+            @if (placeRef.errors?.['required']) {
+              <div>Le lieu est requis.</div>
+            }
+            @if (placeRef.errors?.['maxlength']) {
+              <div>Max {{ PLACE_MAX }} caractères.</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="block text-sm font-medium">Description *</label>
+        <textarea
+          [(ngModel)]="event.description"
+          name="description"
+          #descRef="ngModel"
+          required
+          [maxlength]="DESCRIPTION_MAX"
+          rows="3"
+          aria-required="true"
+          class="w-full px-4 py-2 border rounded-md"
+        ></textarea>
+        @if (descRef.invalid && (descRef.dirty || descRef.touched)) {
+          <div class="text-sm text-red-600 mt-1">
+            @if (descRef.errors?.['required']) {
+              <div>La description est requise.</div>
+            }
+            @if (descRef.errors?.['maxlength']) {
+              <div>Max {{ DESCRIPTION_MAX }} caractères.</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- File upload -->
+      <div>
+        <label class="block text-sm font-medium">Fichier de description (optionnel)</label>
+
+        <label
+          for="file-upload"
+          class="mt-2 flex flex-col items-center justify-center px-4 py-6 bg-white border-2 border-dashed border-[#7501FF] rounded-md cursor-pointer hover:bg-gray-50 transition"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6 text-[#7501FF]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M7 16V4m0 0l-4 4m4-4l4 4m-2 2v12"
+            />
+          </svg>
+          <p class="mt-2 text-sm text-gray-600">Glissez-déposez un fichier ou cliquez ici</p>
+          <p class="text-xs text-gray-500">PDF, PNG, JPG (max 5 Mo)</p>
+          <input
+            id="file-upload"
+            type="file"
+            accept=".pdf,.png,.jpeg,.jpg,.csv,.xlsx,.xls,.doc,.docx"
+            class="hidden"
+            (change)="onFileSelected($event)"
+          />
+        </label>
+
+        @if (event.descriptionFile) {
+          <div class="mt-2">
+            <p class="text-sm text-green-600">
+              Fichier sélectionné : {{ event.descriptionFile.name }} —
+              {{ (event.descriptionFile.size / 1024 / 1024) | number:'1.1-2' }} Mo
+            </p>
+            <button
+              type="button"
+              (click)="removeSelectedFile($event)"
+              class="mt-2 text-sm text-red-600 underline"
+            >
+              Supprimer le fichier
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-end pt-4">
+        <button
+          type="submit"
+          [disabled]="eventForm.invalid || submitting"
+          class="bg-[#7501FF] disabled:opacity-50 text-white px-6 py-2 rounded-full hover:bg-[#5e00d9] transition"
+        >
+          @if (submitting) {
+            <span>Enregistrement...</span>
+          } @else {
+            <span>Enregistrer</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

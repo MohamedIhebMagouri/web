@@ -1,0 +1,74 @@
+/* Animation pour l'apparition du modal */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Styles pour les champs de saisie */
+input[type="text"],
+input[type="date"],
+input[type="time"],
+input[type="file"],
+select,
+textarea {
+  color: #000000 !important; /* Texte noir pour les valeurs */
+  background-color: white;
+}
+
+/* Styles pour les placeholders */
+input::placeholder,
+textarea::placeholder {
+  color: #6b7280; /* Gris pour les placeholders */
+}
+
+/* Styles pour les options des select */
+select option {
+  color: #000000;
+  background-color: white;
+}
+
+/* Styles pour les champs focus */
+input:focus,
+select:focus,
+textarea:focus {
+  color: #000000 !important;
+  outline: 2px solid #7501FF;
+  outline-offset: 2px;
+}
+
+/* Styles pour les champs désactivés */
+input:disabled,
+select:disabled,
+textarea:disabled {
+  color: #6b7280;
+  background-color: #f9fafb;
+}
+
+/* Override des styles Tailwind qui pourraient affecter la couleur */
+.text-input-override {
+  color: #000000 !important;
+}
+
+/* Styles spécifiques pour les champs de date et time */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0);
+}
+
+/* Styles pour le texte sélectionné */
+input::selection,
+textarea::selection,
+select::selection {
+  background-color: #7501FF;
+  color: white;
+}

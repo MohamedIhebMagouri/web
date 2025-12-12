@@ -1,0 +1,44 @@
+<div class="relative">
+  <!-- Ligne du bouton en haut à droite -->
+  <div class="flex justify-end mb-2">
+    <app-button label="Edit" (clicked)="onEditClick()"></app-button>
+  </div>
+
+  <!-- Contenu de l'event info -->
+  @if (event) {
+    <div class="space-y-3 text-sm text-gray-700">
+      <p><span class="font-semibold text-[#7501FF]">ID:</span> {{ event.id }}</p>
+      <p><span class="font-semibold text-[#7501FF]">Type:</span> {{ event.type }}</p>
+      <p><span class="font-semibold text-[#7501FF]">Time:</span> {{ event.time }}</p>
+      <p><span class="font-semibold text-[#7501FF]">Place:</span> {{ event.place }}</p>
+
+      <p>
+        <span class="font-semibold text-[#7501FF]">Description:</span><br>
+        <span class="text-gray-600">{{ event.description }}</span>
+      </p>
+
+      <!-- Miniature -->
+      @if (fileBlobUrl) {
+        <div class="mt-4">
+          <span class="font-semibold text-[#7501FF]">Description File:</span>
+          <br />
+
+          <div
+            class="cursor-pointer inline-block border border-[#7501FF] rounded p-2 bg-[#f9f7ff]"
+            (click)="openPreview()">
+            <img src="assets/icons/preview.png" class="w-6 h-6" alt="File preview" />
+          </div>
+        </div>
+      }
+
+      <!-- Aperçu -->
+      <app-file-preview
+        [urlDescription]="fileUrl || ''"
+        [fileUrl]="fileBlobUrl || ''"
+        [fileBlob]="fileBlob"
+        [show]="showPreview"
+        (closePreview)="closePreview()">
+      </app-file-preview>
+    </div>
+  }
+</div>

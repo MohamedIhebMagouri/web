@@ -1,0 +1,26 @@
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-xl w-full max-w-md p-6 relative animate-fade-in">
+    <!-- Close Button -->
+    <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700" (click)="closeModal()" aria-label="Close">✖</button>
+
+    <h2 class="text-2xl font-bold mb-4 text-[#7501FF]">Delete Event</h2>
+    <p class="text-gray-700 mb-6">Are you sure you want to delete the event <strong class="text-[#7501FF]">"{{ eventName }}"</strong>?</p>
+
+    <div class="flex justify-end space-x-4">
+      <button
+        (click)="closeModal()"
+        class="px-4 py-2 rounded-full border border-gray-400 text-gray-600 hover:bg-gray-100"
+      >
+        Cancel
+      </button>
+
+      <button
+        (click)="confirmDelete()"
+        [disabled]="deleting"
+        class="px-4 py-2 rounded-full bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+      >
+        {{ deleting ? 'Deleting...' : 'Delete' }}
+      </button>
+    </div>
+  </div>
+</div>

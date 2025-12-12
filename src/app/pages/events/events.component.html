@@ -1,0 +1,259 @@
+<div class="flex">
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col space-y-6 p-6">
+    <!-- Section 1: Search + Button (right-aligned) -->
+    <div class="flex justify-end space-x-4">
+      <app-search-bar (search)="onSearch($event)" />
+      <app-button label="Log out" (clicked)="logout()" />
+    </div>
+
+    <!-- Section 2: Add Event + Text (left-aligned) -->
+    <div class="flex justify-start space-x-6 items-center pl-10">
+      <app-add-button [onClickAction]="openAddEventModal.bind(this)" />
+      <p class="text-gray-600 text-sm">Create new Event</p>
+    </div>
+
+    <!-- Filters UI -->
+    <div class="flex items-center space-x-4 pl-10 mb-4" (mousedown)="onFilterBarClick($event)">
+      <span class="font-semibold text-gray-700">Filters :</span>
+
+      @if (activeFilters.length === 0) {
+        <div class="relative">
+          <button
+            (click)="toggleFilterMenu($event, 0)"
+            class="w-6 h-6 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 text-lg font-bold"
+          >
+            +
+          </button>
+          @if (showFilterMenu && filterMenuIndex === 0) {
+            <div
+              class="absolute left-8 bg-white border rounded shadow p-2 mt-2 z-10"
+              (mousedown)="$event.stopPropagation()"
+            >
+              @if (!activeFilters.includes('place')) {
+                <button
+                  (click)="addFilter('place'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Place
+                </button>
+              }
+              @if (!activeFilters.includes('type')) {
+                <button
+                  (click)="addFilter('type'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Type
+                </button>
+              }
+              @if (!activeFilters.includes('year')) {
+                <button
+                  (click)="addFilter('year'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Year
+                </button>
+              }
+              @if (!activeFilters.includes('month')) {
+                <button
+                  (click)="addFilter('month'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Month
+                </button>
+              }
+              @if (!activeFilters.includes('day')) {
+                <button
+                  (click)="addFilter('day'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Day
+                </button>
+              }
+              @if (!activeFilters.includes('time')) {
+                <button
+                  (click)="addFilter('time'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Time
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @for (filter of activeFilters; track $index) {
+        <div class="flex items-center space-x-2 relative">
+          @switch (filter) {
+            @case ('place') {
+              <span class="font-semibold">Place</span>
+              <span class="inline-block w-2"></span>
+              <select
+                class="input !m-0 !py-1 !px-2 !w-40"
+                [(ngModel)]="selectedPlace"
+                (change)="onPlaceFilterChange()"
+              >
+                <option value="">All Places</option>
+                @for (place of places; track place) {
+                  <option [value]="place">{{ place }}</option>
+                }
+              </select>
+            }
+            @case ('type') {
+              <span class="font-semibold">Type</span>
+              <span class="inline-block w-2"></span>
+              <select
+                class="input !m-0 !py-1 !px-2 !w-40"
+                [(ngModel)]="selectedType"
+                (change)="onTypeFilterChange()"
+              >
+                <option value="">All Types</option>
+                @for (type of types; track type) {
+                  <option [value]="type">{{ type }}</option>
+                }
+              </select>
+            }
+            @case ('year') {
+              <span class="font-semibold">Year</span>
+              <span class="inline-block w-2"></span>
+              <select
+                class="input !m-0 !py-1 !px-2 !w-32"
+                [(ngModel)]="selectedYear"
+                (change)="onYearFilterChange()"
+              >
+                <option value="">All Years</option>
+                @for (year of years; track year) {
+                  <option [value]="year">{{ year }}</option>
+                }
+              </select>
+            }
+            @case ('month') {
+              <span class="font-semibold">Month</span>
+              <span class="inline-block w-2"></span>
+              <select
+                class="input !m-0 !py-1 !px-2 !w-32"
+                [(ngModel)]="selectedMonth"
+                (change)="onMonthFilterChange()"
+              >
+                <option value="">All Months</option>
+                @for (month of months; track month.value) {
+                  <option [value]="month.value">{{ month.name }}</option>
+                }
+              </select>
+            }
+            @case ('day') {
+              <span class="font-semibold">Day</span>
+              <span class="inline-block w-2"></span>
+              <input
+                type="number"
+                min="1"
+                [max]="getMaxDaysInMonth()"
+                class="input !m-0 !py-1 !px-2 !w-20"
+                [(ngModel)]="selectedDay"
+                (change)="onDayFilterChange()"
+                placeholder="Day"
+              />
+            }
+            @case ('time') {
+              <span class="font-semibold">Time</span>
+              <span class="inline-block w-2"></span>
+              <input
+                type="time"
+                class="input !m-0 !py-1 !px-2 !w-32"
+                [(ngModel)]="selectedTime"
+                (change)="onTimeFilterChange()"
+              />
+            }
+          }
+          <button
+            (click)="removeFilter($index)"
+            class="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 text-base font-bold"
+          >
+            ×
+          </button>
+        </div>
+      }
+
+      @if (activeFilters.length > 0) {
+        <div class="relative">
+          <button
+            (click)="toggleFilterMenu($event, activeFilters.length)"
+            class="w-6 h-6 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 text-lg font-bold ml-1"
+          >
+            +
+          </button>
+          @if (showFilterMenu && filterMenuIndex === activeFilters.length) {
+            <div
+              class="absolute left-8 bg-white border rounded shadow p-2 mt-2 z-10"
+              (mousedown)="$event.stopPropagation()"
+            >
+              @if (!activeFilters.includes('place')) {
+                <button
+                  (click)="addFilter('place'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Place
+                </button>
+              }
+              @if (!activeFilters.includes('type')) {
+                <button
+                  (click)="addFilter('type'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Type
+                </button>
+              }
+              @if (!activeFilters.includes('year')) {
+                <button
+                  (click)="addFilter('year'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Year
+                </button>
+              }
+              @if (!activeFilters.includes('month')) {
+                <button
+                  (click)="addFilter('month'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Month
+                </button>
+              }
+              @if (!activeFilters.includes('day')) {
+                <button
+                  (click)="addFilter('day'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Day
+                </button>
+              }
+              @if (!activeFilters.includes('time')) {
+                <button
+                  (click)="addFilter('time'); closeFilterMenu();"
+                  class="block px-4 py-2 hover:bg-gray-100 w-full text-left"
+                >
+                  Time
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Section 3: Table Centered -->
+    <div class="flex justify-center items-start">
+      <app-modern-table1
+        [data]="eventData"
+        [columns]="eventColumns"
+        (rowClick)="goToEventDetails($event)"
+        (deleteEvent)="openDeleteEventModal($event)"
+        (updateEvent)="openEditEventModal($event)"
+      >
+      </app-modern-table1>
+    </div>
+  </div>
+</div>
+
+<router-outlet name="modal"></router-outlet>

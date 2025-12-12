@@ -1,0 +1,201 @@
+<div class="flex">
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col space-y-6 p-6">
+
+    <!-- Section 1: Search + Button (right-aligned) -->
+    <div class="flex justify-end space-x-4">
+      <app-search-bar (search)="onSearch($event)"/>
+      <app-button label="Log out" (clicked)="logout()" />
+    </div>
+
+    <!-- Section 2: Add Event + Text (left-aligned) -->
+    <div class="flex justify-start space-x-6 items-center pl-10 mb-2">
+      <app-add-button (click)="openAddModal()" style="cursor:pointer;"/>
+      <p class="text-gray-600 text-sm">Add a member</p>
+    </div>
+
+    <!-- Filters UI -->
+    <div class="flex items-center space-x-4 pl-10 mb-4" (mousedown)="onFilterBarClick($event)">
+      <span class="font-semibold text-gray-700">Filters :</span>
+
+      @if (activeFilters.length === 0) {
+        <div class="relative">
+          <button (click)="toggleFilterMenu($event, 0)"
+                  class="w-6 h-6 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 text-lg font-bold">+</button>
+
+          @if (showFilterMenu && filterMenuIndex === 0) {
+            <div class="absolute left-8 bg-white border rounded shadow p-2 mt-2 z-10"
+                 (mousedown)="$event.stopPropagation()">
+
+              @if (!activeFilters.includes('role')) {
+                <button (click)="addFilter('role'); closeFilterMenu()"
+                        class="block px-4 py-2 hover:bg-gray-100 w-full text-left">Role</button>
+              }
+
+              @if (!activeFilters.includes('status')) {
+                <button (click)="addFilter('status'); closeFilterMenu()"
+                        class="block px-4 py-2 hover:bg-gray-100 w-full text-left">Status</button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @for (filter of activeFilters; track $index) {
+        @let i = $index;
+
+        <div class="flex items-center space-x-2 relative">
+          @switch (filter) {
+
+            @case ('role') {
+              <span class="font-semibold">Role</span>
+              <span class="inline-block w-2"></span>
+              <select class="input !m-0 !py-1 !px-2 !w-32"
+                      [(ngModel)]="selectedRole"
+                      (change)="onRoleFilterChange()">
+                <option value="">All</option>
+
+                @for (role of roles; track role) {
+                  <option [value]="role">{{ role }}</option>
+                }
+              </select>
+            }
+
+            @case ('status') {
+              <span class="font-semibold">Status</span>
+              <span class="inline-block w-2"></span>
+              <select class="input !m-0 !py-1 !px-2 !w-32"
+                      [(ngModel)]="selectedStatus"
+                      (change)="onStatusFilterChange()">
+                <option value="">All</option>
+
+                @for (status of statusOptions; track status) {
+                  <option [value]="status">{{ status }}</option>
+                }
+              </select>
+            }
+          }
+
+          <button (click)="removeFilter(i)"
+                  class="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 text-base font-bold">
+            ×
+          </button>
+        </div>
+      }
+
+      @if (activeFilters.length > 0) {
+        <div class="relative">
+          <button (click)="toggleFilterMenu($event, activeFilters.length)"
+                  class="w-6 h-6 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 text-lg font-bold ml-1">+</button>
+
+          @if (showFilterMenu && filterMenuIndex === activeFilters.length) {
+            <div class="absolute left-8 bg-white border rounded shadow p-2 mt-2 z-10"
+                 (mousedown)="$event.stopPropagation()">
+
+              @if (!activeFilters.includes('role')) {
+                <button (click)="addFilter('role'); closeFilterMenu()"
+                        class="block px-4 py-2 hover:bg-gray-100 w-full text-left">Role</button>
+              }
+
+              @if (!activeFilters.includes('status')) {
+                <button (click)="addFilter('status'); closeFilterMenu()"
+                        class="block px-4 py-2 hover:bg-gray-100 w-full text-left">Status</button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Section 3: Table Centered -->
+    <div class="flex justify-center items-start">
+      <app-member-table
+        [members]="members"
+        (delete)="onDeleteMember($event)"
+        (reload)="loadMembers()"
+        (edit)="openEditModal($event)">
+      </app-member-table>
+    </div>
+  </div>
+
+  <!-- Add/Edit Member Modal -->
+  @if (showAddModal) {
+    <div class="modal-backdrop fade-in" (mousedown)="onBackdropClick($event)">
+      <div class="modal-content fade-in" (mousedown)="$event.stopPropagation()">
+
+        <div class="flex justify-between items-center mb-2">
+          <div class="flex items-center space-x-2">
+            <span class="text-xl font-bold">{{ editMode ? '✏️' : '➕' }}</span>
+            <span class="font-semibold">{{ editMode ? 'Edit member' : 'Add member' }}</span>
+          </div>
+          <button (click)="closeAddModal()" class="text-2xl font-bold">&times;</button>
+        </div>
+
+        <hr class="mb-2" />
+        <div class="font-semibold mb-2">Member's detail</div>
+
+        <form (ngSubmit)="onAddMember()" #addMemberForm="ngForm" autocomplete="off" novalidate>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <input class="input" name="name" [(ngModel)]="newMember.name" placeholder="Name" required />
+            <input class="input" name="gender" [(ngModel)]="newMember.gender" placeholder="Gender" />
+          </div>
+
+          <input class="input mb-2 w-full" name="mail" [(ngModel)]="newMember.mail" placeholder="Mail" required />
+
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <input class="input" name="phoneNumber" [(ngModel)]="newMember.phoneNumber" placeholder="Phone number" />
+            <input class="input" name="birthday" [(ngModel)]="newMember.birthday" placeholder="Birthday" type="date" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <input class="input" name="university" [(ngModel)]="newMember.university" placeholder="University" />
+            <input class="input" name="studyField" [(ngModel)]="newMember.studyField" placeholder="Study Field" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-4">
+            <select class="input" name="role" [(ngModel)]="newMember.role" required>
+              <option value="" disabled selected>Select role</option>
+
+              @for (role of roles; track role) {
+                <option [value]="role">{{ role }}</option>
+              }
+            </select>
+
+            <label class="flex items-center space-x-2">
+              <input type="checkbox" name="contributor"
+                     [(ngModel)]="newMember.contributor"
+                     class="accent-purple-600" />
+              <span>Contributor</span>
+            </label>
+          </div>
+
+          <button type="submit"
+                  class="w-full bg-black text-white py-2 rounded-lg font-bold text-lg transition hover:bg-gray-800">
+            Confirm
+          </button>
+
+          @if (addError) {
+            <div class="text-red-600 text-sm mt-2">{{ addError }}</div>
+          }
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Success Modal -->
+  @if (showSuccessModal) {
+    <div class="modal-backdrop fade-in" (mousedown)="closeSuccessModal()">
+      <div class="modal-content fade-in" (mousedown)="$event.stopPropagation()">
+        <div class="flex flex-col items-center justify-center p-6">
+          <span class="text-green-600 text-4xl mb-2">✔️</span>
+          <div class="text-lg font-semibold mb-2">
+            {{ editMode ? 'Member updated successfully!' : 'Member added successfully!' }}
+          </div>
+          <button (click)="closeSuccessModal()" class="mt-2 px-4 py-2 bg-black text-white rounded-lg">
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

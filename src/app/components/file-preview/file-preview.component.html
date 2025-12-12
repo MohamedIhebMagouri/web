@@ -1,0 +1,96 @@
+<!-- <div *ngIf="show" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+  <div class="bg-white p-4 rounded-lg max-w-3xl w-full relative">
+    <button class="absolute top-2 right-2 text-gray-600" (click)="close()">✖</button>
+    <br/>
+    <iframe *ngIf="safeUrl" [src]="safeUrl" class="w-full h-[80vh]"></iframe>
+    
+    <button (click)="download()" class="mt-4 bg-[#7501FF] text-white px-4 py-2 rounded hover:shadow">
+      Télécharger
+    </button>
+  </div>
+</div> -->
+<!-- <div *ngIf="show" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+  <div class="bg-white p-4 rounded-lg max-w-3xl w-full relative">
+   
+    <button class="absolute top-2 right-2 text-gray-600" (click)="close()">✖</button>
+    <br/>
+   
+    <ng-container *ngIf="parsedData.length > 0; else iframeView">
+      <div class="overflow-auto max-h-[80vh] border rounded">
+        <table class="w-full border text-sm">
+          <tr *ngFor="let row of parsedData">
+            <td *ngFor="let cell of row" class="border px-2 py-1">{{ cell }}</td>
+          </tr>
+        </table>
+      </div>
+    </ng-container>
+
+    <ng-template #iframeView>
+      <iframe *ngIf="safeUrl" [src]="safeUrl" class="w-full h-[80vh]"></iframe>
+    </ng-template>
+
+    
+    <button (click)="download()" class="mt-4 bg-[#7501FF] text-white px-4 py-2 rounded hover:shadow">
+      Télécharger
+    </button>
+  </div>
+</div> -->
+
+@if (show) {
+  <div class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+    <div class="bg-white p-4 rounded-lg max-w-3xl w-full relative">
+
+      <!-- Bouton de fermeture -->
+      <button class="absolute top-2 right-2 text-gray-600" (click)="close()">✖</button>
+      <br />
+
+      <!-- Affichage selon le type de fichier -->
+      @switch (fileType) {
+
+        <!-- XLSX / CSV -->
+        @case ('xlsx') {
+          <div class="overflow-auto max-h-[80vh] border rounded">
+            <table class="w-full border text-sm">
+              @for (row of parsedData; track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    <td class="border px-2 py-1">{{ cell }}</td>
+                  }
+                </tr>
+              }
+            </table>
+          </div>
+        }
+
+        <!-- PDF -->
+        @case ('pdf') {
+          <iframe [src]="safeUrl" class="w-full h-[80vh]"></iframe>
+        }
+
+        <!-- Images -->
+        @case ('image') {
+          <div class="flex justify-center">
+            <img [src]="safeUrl" alt="Image preview" class="max-h-[80vh] object-contain" />
+          </div>
+        }
+
+        <!-- Fichier non supporté -->
+        @default {
+          <div class="text-center text-gray-500 p-4">
+            <p>Ce type de fichier ne peut pas être prévisualisé.</p>
+          </div>
+        }
+      }
+
+      <!-- Bouton de téléchargement -->
+      <button
+        (click)="download()"
+        class="mt-4 bg-[#7501FF] text-white px-4 py-2 rounded hover:shadow">
+        Télécharger
+      </button>
+
+    </div>
+  </div>
+}
+
+

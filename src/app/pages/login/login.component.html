@@ -1,0 +1,40 @@
+<div class="h-screen w-screen flex items-center justify-center bg-white relative overflow-hidden">
+  <!-- Logo en haut à gauche -->
+  <div class="absolute top-6 left-6 z-30">
+    <app-logo />
+  </div>
+
+  <!-- Carte de connexion -->
+  <div class="z-10 w-full max-w-md p-8 bg-white rounded-xl shadow-xl space-y-8">
+    <app-title />
+
+    <div class="space-y-6">
+      <input
+        type="email"
+        [(ngModel)]="email"
+        placeholder="jonas_kahnwald@gmail.com"
+        class="w-full p-2 border rounded"
+      />
+      <br />
+      <input
+        type="password"
+        [(ngModel)]="password"
+        placeholder="Mot de passe"
+        class="w-full p-2 border rounded"
+      />
+      <br />
+    </div>
+
+    <div class="text-center pt-6">
+      <button (click)="authenticate()" class="bg-blue-500 text-white px-4 py-2 rounded">
+        Sign in
+      </button>
+    </div>
+
+    @if (message) {
+      <div class="text-center pt-4 text-lg font-semibold text-red-500">
+        {{ message }}
+      </div>
+    }
+  </div>
+</div>

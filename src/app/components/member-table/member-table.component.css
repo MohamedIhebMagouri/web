@@ -1,0 +1,37 @@
+:host ::ng-deep .modal-title {
+  display: block;
+  text-align: center;
+  width: 100%;
+}
+
+:host ::ng-deep .modal-table {
+  font-size: 1.15rem;
+}
+:host ::ng-deep .modal-table th,
+:host ::ng-deep .modal-table td {
+  font-size: 1.15rem;
+}
+:host ::ng-deep .modal-table-wide {
+  width: 100% !important;
+}
+:host ::ng-deep .modal-row-even {
+  background-color: #fff;
+}
+:host ::ng-deep .modal-row-odd {
+  background-color: #f3f4f6;
+}
+
+/* Modal table delete button hover: scale up, no bg color */
+:host ::ng-deep .modal-table button[title="Delete"] {
+  transition: transform 0.15s;
+}
+:host ::ng-deep .modal-table button[title="Delete"]:hover {
+  background-color: transparent;
+  transform: scale(1.25);
+}
+:host ::ng-deep table {
+  font-size: 0.7rem;
+}
+:host ::ng-deep th, :host ::ng-deep td {
+  font-size: 0.7rem;
+}

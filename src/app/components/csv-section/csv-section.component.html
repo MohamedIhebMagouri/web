@@ -1,0 +1,191 @@
+<!-- <div class="space-y-3">
+  <h2 class="font-bold text-lg">{{ title }}</h2>
+
+  <label class="block">
+    <input
+      type="file"
+      accept=".csv"
+      (change)="uploadFile.emit($event)"
+      class="hidden"
+      #fileInput
+    />
+    <button
+      type="button"
+      (click)="fileInput.click()"
+      class="text-sm px-4 py-1 bg-[#7501FF] text-white rounded-md hover:shadow"
+    >
+      Importer fichier
+    </button>
+  </label>
+
+  <div
+    [hidden]="!fileName"
+    class="flex items-center justify-between text-sm bg-[#f5f0ff] border border-[#7501FF] p-2 rounded-md"
+  >
+    <span class="truncate">{{ fileName }}</span>
+    <button
+      type="button"
+      (click)="downloadFile.emit()"
+      class="text-[#7501FF] underline text-xs hover:font-medium"
+    >
+      Consulter
+    </button>
+  </div>
+</div> -->
+
+<div class="space-y-3">
+  <h2 class="font-bold text-lg">{{ title }}</h2>
+
+  <!-- Si aucun fichier n'est sélectionné -->
+  <ng-container *ngIf="!fileUrl; else fileSelected">
+    <!-- <label class="block">
+      <input
+        type="file"
+        accept=".csv"
+        (change)="onFileUpload(title, $event)"
+        class="hidden"
+        #fileInput
+      />
+      <button
+        type="button"
+        (click)="fileInput.click()"
+        class="text-sm px-4 py-1 bg-[#7501FF] text-white rounded-md hover:shadow"
+      >
+        Importer fichier
+      </button>
+    </label> -->
+
+    <label
+      for="file-upload"
+      class="mt-2 flex flex-col items-center justify-center px-4 py-6 bg-white border-2 border-dashed border-[#7501FF] rounded-md cursor-pointer hover:bg-gray-50 transition"
+      (click)="onFileInputClick($event)"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#7501FF]" fill="none" viewBox="0 0 24 24"
+        stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M7 16V4m0 0l-4 4m4-4l4 4m-2 2v12" />
+      </svg>
+      <p class="mt-2 text-sm text-gray-600">Glissez-déposez un fichier ou cliquez ici</p>
+      <p class="text-xs text-gray-500">PDF, PNG, JPG (max 5 Mo)</p>
+      <input
+        id="file-upload"
+        type="file"
+        accept=".pdf,.png,.jpeg,.jpg,.csv,.xlsx,.xls,.doc,.docx"
+        class="hidden"
+        (change)="onFileUpload(title, $event)"
+      />
+    </label>
+      
+  </ng-container>
+
+  <!-- Si un fichier est sélectionné -->
+  <ng-template #fileSelected>
+    <div
+      class="flex items-center justify-between text-sm bg-[#f5f0ff] border border-[#7501FF] p-2 rounded-md"
+    >
+      <span class="truncate">{{ fileUrl }}</span>
+      <div class="flex items-center space-x-3">
+        <button
+          type="button"
+          (click)="openPreview()"
+          class="text-[#7501FF] underline text-xs hover:font-medium"
+        >
+          Consulter
+        </button>
+        <button
+          type="button"
+          (click)="removefile()"
+          class="text-red-600 text-xs hover:font-medium"
+        >
+          Supprimer
+        </button>
+      </div>
+    </div>
+
+    <!-- Composant de prévisualisation -->
+    <app-file-preview
+      [urlDescription]="fileUrl || ''"
+      [fileUrl]="fileBlobUrl || ''"
+      [fileBlob]="fileBlob"
+      [show]="showPreview"
+      (closePreview)="closePreview()"
+    ></app-file-preview>
+  </ng-template>
+
+  <!-- Delete Confirmation Popup -->
+  <div *ngIf="showDeleteConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl w-full max-w-md p-6 relative animate-fade-in">
+      <h2 class="text-xl font-bold mb-4 text-[#7501FF]">Confirmer la suppression</h2>
+      
+      <p class="text-gray-700 mb-6">
+        Êtes-vous sûr de vouloir supprimer la liste des <strong>{{ getFileTypeForDisplay() }}</strong> ?
+        <br><br>
+        <span class="text-sm text-gray-500">Cette action ne peut pas être annulée.</span>
+      </p>
+      
+      <div class="flex justify-end space-x-3">
+        <button
+          type="button"
+          (click)="cancelDelete()"
+          class="px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition"
+        >
+          Annuler
+        </button>
+        <button
+          type="button"
+          (click)="confirmDelete()"
+          class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+        >
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Error Popup -->
+  <div *ngIf="showDeleteErrorPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl w-full max-w-md p-6 relative animate-fade-in">
+      <h2 class="text-xl font-bold mb-4 text-red-600">Cannot Delete Participants</h2>
+      
+      <p class="text-gray-700 mb-6">
+        The participants list cannot be deleted because an attendance list already exists.
+        <br><br>
+        <span class="text-sm text-gray-500">Please delete the attendance list first if you need to remove the participants list.</span>
+      </p>
+      
+      <div class="flex justify-end">
+        <button
+          type="button"
+          (click)="closeDeleteErrorPopup()"
+          class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Blocked Popup -->
+  <div *ngIf="showUploadBlockedPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl w-full max-w-md p-6 relative animate-fade-in">
+      <h2 class="text-xl font-bold mb-4 text-orange-600">Upload Blocked</h2>
+      
+      <p class="text-gray-700 mb-6">
+        You must first upload the participants file before uploading the presence file.
+        <br><br>
+        <span class="text-sm text-gray-500">Please upload a participants CSV file first, then you'll be able to upload the presence file.</span>
+      </p>
+      
+      <div class="flex justify-end">
+        <button
+          type="button"
+          (click)="closeUploadBlockedPopup()"
+          class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
